@@ -55,6 +55,7 @@ function AppLayout({
         setAvatarUrl('')
         return
       }
+      
 
       const { data } = await supabase
         .from('profiles')
@@ -85,6 +86,7 @@ function AppLayout({
     } = supabase.auth.onAuthStateChange((_event, session) => {
       syncAuth(session?.user ?? null)
     })
+    
 
     // The Profile page announces when the picture changes
     const handleAvatarUpdated = () => {
@@ -100,6 +102,23 @@ function AppLayout({
       window.removeEventListener('avatar-updated', handleAvatarUpdated)
     }
   }, [])
+
+  // Close mobile menu when Escape key is pressed
+    useEffect(() => {
+    if (!mobileOpen) return
+
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') {
+        setMobileOpen(false)
+      }
+    }
+
+    window.addEventListener('keydown', handleEscape)
+
+    return () => {
+      window.removeEventListener('keydown', handleEscape)
+    }
+  }, [mobileOpen])
 
   const handleLogout = async () => {
     setSigningOut(true)
@@ -145,6 +164,7 @@ function AppLayout({
       <Link
         key={item.to}
         to={item.to}
+        aria-current={active ? 'page' : undefined}
         onClick={() => setMobileOpen(false)}
         className={`flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm transition-colors ${
           active
@@ -343,6 +363,7 @@ function AppLayout({
             onClick={() => setMobileOpen(true)}
             className="p-2 rounded-lg bg-white/10 border border-white/20 text-white"
             aria-label="Open navigation menu"
+            aria-expanded={mobileOpen}
           >
             <MenuIcon />
           </button>
