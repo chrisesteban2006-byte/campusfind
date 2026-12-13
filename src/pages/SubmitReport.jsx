@@ -296,9 +296,12 @@ function SubmitReport() {
   }
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
-    setErrorMessage('')
-    setSuccessMessage('')
+  e.preventDefault()
+
+  if (submitting) return
+
+  setErrorMessage('')
+  setSuccessMessage('')
 
     if (
       !itemName.trim() ||
@@ -315,11 +318,19 @@ function SubmitReport() {
       setErrorMessage('Item name must be at least 2 characters.')
       return
     }
+    if (itemName.trim().length > 100) {
+  setErrorMessage('Item name cannot exceed 100 characters.')
+  return
+}
 
     if (description.trim().length < 5) {
       setErrorMessage('Description must be at least 5 characters.')
       return
     }
+    if (description.trim().length > 1000) {
+  setErrorMessage('Description cannot exceed 1,000 characters.')
+  return
+}
 
     if (location.trim().length < 2) {
       setErrorMessage('Location must be at least 2 characters.')
@@ -550,6 +561,7 @@ function SubmitReport() {
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Include color, brand, size, distinguishing marks, or contents that help verify the item..."
                   rows="4"
+                  maxLength={1000}
                   className={inputClass}
                 />
               </div>
@@ -634,7 +646,7 @@ function SubmitReport() {
                   value={contactNumber}
                   onChange={(e) => setContactNumber(e.target.value)}
                   placeholder="e.g. 09171234567"
-                  maxLength={16}
+                  maxLength={100}
                   className={inputClass}
                 />
                 <p className="text-[11px] text-cf-muted mt-1.5">
