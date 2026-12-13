@@ -176,10 +176,11 @@ const resetFilters = () => {
     })
 
   const hasActiveFilters =
-    searchTerm.trim() !== '' ||
-    filterType !== 'All' ||
-    filterCategory !== 'All' ||
-    filterTag !== 'All'
+  searchTerm.trim() !== '' ||
+  filterType !== 'All' ||
+  filterCategory !== 'All' ||
+  filterTag !== 'All' ||
+  sortOrder !== 'newest'
 
   const clearFilters = () => {
     setSearchTerm('')
