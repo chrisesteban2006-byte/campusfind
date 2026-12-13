@@ -71,10 +71,14 @@ const resetFilters = () => {
       if (!active) return
 
       if (reportsRes.error) {
-        setErrorMessage(reportsRes.error.message)
-      } else if (claimsRes.error) {
-        setErrorMessage(claimsRes.error.message)
-      } else {
+  setErrorMessage(
+    'Unable to load campus reports. Please refresh the page and try again.'
+  )
+} else if (claimsRes.error) {
+  setErrorMessage(
+    'Unable to load your claim information. Please refresh the page and try again.'
+  )
+} else {
         const categoryMap = Object.fromEntries(
           (categoriesRes.data || []).map((cat) => [cat.id, cat.name])
         )
