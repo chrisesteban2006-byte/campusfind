@@ -92,12 +92,12 @@ body {
    CAMPUSFIND MOBILE RESPONSIVENESS
 ========================================= */
 
-/* Prevent unwanted horizontal scrolling */
+/* Prevent unwanted horizontal scrolling without breaking position: sticky */
 html,
 body {
   width: 100%;
   min-height: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 #root {

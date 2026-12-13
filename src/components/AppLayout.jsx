@@ -194,7 +194,8 @@ function AppLayout({
     )
 
   const sidebarContent = (
-    <div className="relative flex flex-col h-full max-h-full min-h-0 overflow-hidden text-white"
+    <div
+      className="relative flex flex-col min-h-full text-white"
       style={{ background: 'linear-gradient(180deg, #0d2f78 0%, #081d4d 100%)' }}
     >
       <button
@@ -226,7 +227,7 @@ function AppLayout({
       </Link>
 
       {/* Navigation sections */}
-      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-3 space-y-6">
+      <div className="flex-1 px-4 py-3 space-y-6">
         <div>
           <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-blue-200/80">
             Campus Portal
@@ -323,7 +324,10 @@ function AppLayout({
   return (
     <div className="min-h-screen text-cf-ink flex">
       {/* Desktop persistent sidebar */}
-      <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-dvh max-h-dvh overflow-hidden">
+      <aside
+        className="hidden lg:block w-64 shrink-0 sticky top-0 self-start h-dvh overflow-y-auto overscroll-contain"
+        style={{ background: 'linear-gradient(180deg, #0d2f78 0%, #081d4d 100%)' }}
+      >
         {sidebarContent}
       </aside>
 
@@ -334,9 +338,12 @@ function AppLayout({
             className="fixed inset-0 bg-black/60 backdrop-blur-xs"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="relative z-10 w-72 max-w-[85vw] h-dvh max-h-dvh overflow-hidden">
-  {sidebarContent}
-</div>
+          <div
+            className="relative z-10 w-72 max-w-[85vw] h-dvh overflow-y-auto overscroll-contain"
+            style={{ background: 'linear-gradient(180deg, #0d2f78 0%, #081d4d 100%)' }}
+          >
+            {sidebarContent}
+          </div>
         </div>
       )}
 
