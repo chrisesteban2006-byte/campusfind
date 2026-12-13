@@ -174,8 +174,7 @@ function AppLayout({
     )
 
   const sidebarContent = (
-    <div
-      className="relative flex flex-col h-full text-white"
+    <div className="relative flex flex-col h-full min-h-0 text-white"
       style={{ background: 'linear-gradient(180deg, #0d2f78 0%, #081d4d 100%)' }}
     >
       <button
@@ -207,7 +206,7 @@ function AppLayout({
       </Link>
 
       {/* Navigation sections */}
-      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-6">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-3 space-y-6">
         <div>
           <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-blue-200/80">
             Campus Portal
@@ -232,7 +231,7 @@ function AppLayout({
       </div>
 
       {/* Bottom quick actions & account */}
-      <div className="p-4 space-y-2.5 border-t border-white/10">
+      <div className="shrink-0 p-4 space-y-2.5 border-t border-white/10">
         {user ? (
           <>
             <Link
@@ -315,9 +314,9 @@ function AppLayout({
             className="fixed inset-0 bg-black/60 backdrop-blur-xs"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="relative z-10 w-72 max-w-[85vw] h-full">
-            {sidebarContent}
-          </div>
+          <div className="relative z-10 w-72 max-w-[85vw] h-dvh overflow-hidden">
+  {sidebarContent}
+</div>
         </div>
       )}
 
@@ -365,7 +364,7 @@ function AppLayout({
           </div>
         )}
 
-        <main className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-5 sm:px-8 py-8">
+        <main className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           {(title || eyebrow || actions) && (
             <div className="mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 border-b border-cf-border pb-6">
               <div>
@@ -394,7 +393,7 @@ function AppLayout({
         </main>
 
         <footer
-          className="relative z-10 px-6 py-4 text-xs text-white flex flex-col sm:flex-row items-center justify-between gap-2"
+          className="relative z-10 px-4 sm:px-6 py-4 text-xs text-white text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-2"
           style={{ background: 'linear-gradient(90deg, #0d2f78, #081d4d)' }}
         >
           <span>
