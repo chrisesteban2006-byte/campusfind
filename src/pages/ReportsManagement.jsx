@@ -4,7 +4,7 @@ import { supabase } from '../supabaseClient'
 import AppLayout from '../components/AppLayout'
 import ConfirmModal from '../components/ConfirmModal'
 import { StatusBadge } from '../components/StatusBadge'
-import { SearchIcon } from '../components/Icons'
+import { CalendarIcon, MapPinIcon, SearchIcon } from '../components/Icons'
 
 const REJECTION_SUGGESTIONS = [
   'The owner has already found the item.',
@@ -17,6 +17,9 @@ function ReportsManagement() {
   const navigate = useNavigate()
 
   const [reports, setReports] = useState([])
+  const [categoryMap, setCategoryMap] = useState({})
+  const [imageUrls, setImageUrls] = useState({})
+  const [viewImage, setViewImage] = useState(null)
   const [loading, setLoading] = useState(true)
   const [processing, setProcessing] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
@@ -51,19 +54,46 @@ function ReportsManagement() {
         return
       }
 
-      const { data, error } = await supabase
-        .from('reports')
-        .select(
-          'id, item_name, report_type, location, status, description, created_at, rejection_reason'
-        )
-        .order('created_at', { ascending: false })
+      const [reportsRes, categoriesRes] = await Promise.all([
+        supabase
+          .from('reports')
+          .select(
+            'id, item_name, report_type, category_id, location, status, description, event_date, created_at, image_path, rejection_reason, contact_number'
+          )
+          .order('created_at', { ascending: false }),
+        supabase.from('categories').select('id, name'),
+      ])
 
       if (!active) return
 
-      if (error) {
-        setErrorMessage(error.message)
+      if (!categoriesRes.error && categoriesRes.data) {
+        setCategoryMap(
+          Object.fromEntries(categoriesRes.data.map((c) => [c.id, c.name]))
+        )
+      }
+
+      if (reportsRes.error) {
+        setErrorMessage(reportsRes.error.message)
       } else {
-        setReports(data || [])
+        const reportsData = reportsRes.data || []
+        setReports(reportsData)
+
+        const imagePaths = reportsData.map((r) => r.image_path).filter(Boolean)
+        if (imagePaths.length > 0) {
+          const { data: signed } = await supabase.storage
+            .from('report-images')
+            .createSignedUrls(imagePaths, 3600)
+
+          if (active && signed) {
+            setImageUrls(
+              Object.fromEntries(
+                signed
+                  .filter((item) => item.signedUrl)
+                  .map((item) => [item.path, item.signedUrl])
+              )
+            )
+          }
+        }
       }
 
       setLoading(false)
@@ -75,6 +105,15 @@ function ReportsManagement() {
       active = false
     }
   }, [navigate])
+
+  useEffect(() => {
+    if (!viewImage) return
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setViewImage(null)
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [viewImage])
 
   const closeConfirm = () => {
     setConfirmAction(null)
@@ -116,6 +155,11 @@ function ReportsManagement() {
           'The report was not deleted. Verify admin DELETE RLS policy is enabled.'
         )
       } else {
+        if (report.image_path) {
+          await supabase.storage
+            .from('report-images')
+            .remove([report.image_path])
+        }
         setReports((current) => current.filter((item) => item.id !== report.id))
         setSuccessMessage(`Report "${report.item_name}" deleted.`)
       }
@@ -218,7 +262,7 @@ function ReportsManagement() {
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Filter by item or location..."
+            placeholder="Filter by item, description, or location..."
             className="w-full bg-cf-bg border border-cf-border rounded-lg pl-9 pr-3 py-2 text-xs text-cf-ink placeholder:text-cf-muted focus:outline-none focus:border-cf-lime"
           />
         </div>
@@ -241,66 +285,128 @@ function ReportsManagement() {
           Loading reports...
         </div>
       ) : (
-        <div className="bg-cf-card border border-cf-border rounded-2xl overflow-hidden">
-          <div className="px-6 py-4 border-b border-cf-border flex items-center justify-between">
-            <h2 className="text-base font-semibold text-cf-ink">
+        <div className="space-y-4">
+          <div className="flex items-center justify-between px-1">
+            <h2 className="text-base font-semibold text-cf-navy">
               Submitted Reports ({filteredReports.length})
             </h2>
           </div>
 
           {filteredReports.length === 0 ? (
-            <p className="p-8 text-center text-sm text-cf-secondary">
+            <div className="bg-cf-surface border border-cf-border rounded-2xl p-10 text-center text-sm text-cf-secondary">
               No matching reports found.
-            </p>
+            </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead>
-                  <tr className="border-b border-cf-border bg-cf-surface/70 text-[11px] uppercase tracking-wider text-cf-muted">
-                    <th className="py-3 px-5 font-semibold">Item</th>
-                    <th className="py-3 px-4 font-semibold">Type</th>
-                    <th className="py-3 px-4 font-semibold">Location</th>
-                    <th className="py-3 px-4 font-semibold">Description</th>
-                    <th className="py-3 px-4 font-semibold">Status</th>
-                    <th className="py-3 px-4 font-semibold">Submitted</th>
-                    <th className="py-3 px-5 font-semibold text-right">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
+            <div className="space-y-4">
+              {filteredReports.map((report) => {
+                const photoUrl = report.image_path
+                  ? imageUrls[report.image_path]
+                  : ''
+                const categoryName = categoryMap[report.category_id]
 
-                <tbody className="divide-y divide-cf-border/70">
-                  {filteredReports.map((report) => (
-                    <tr
-                      key={report.id}
-                      className="hover:bg-cf-surface/40 transition-colors align-top"
-                    >
-                      <td className="py-4 px-5 font-medium text-cf-ink whitespace-nowrap">
-                        {report.item_name}
-                      </td>
-                      <td className="py-4 px-4 whitespace-nowrap">
-                        <StatusBadge label={report.report_type} />
-                      </td>
-                      <td className="py-4 px-4 text-cf-secondary">
-                        {report.location}
-                      </td>
-                      <td className="py-4 px-4 text-cf-secondary max-w-xs">
-                        {report.description}
-                      </td>
-                      <td className="py-4 px-4 whitespace-nowrap">
-                        <StatusBadge label={report.status} />
-                        {report.status === 'Rejected' &&
-                          report.rejection_reason && (
-                            <p className="mt-1.5 text-[11px] text-rose-300/80 max-w-[11rem] whitespace-normal">
-                              Reason: {report.rejection_reason}
+                return (
+                  <article
+                    key={report.id}
+                    className="bg-cf-card border border-cf-border rounded-2xl p-5 sm:p-6 shadow-sm"
+                  >
+                    <div className="flex flex-col md:flex-row gap-5">
+                      {/* Uploaded photo preview */}
+                      <div className="shrink-0">
+                        {report.image_path ? (
+                          photoUrl ? (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setViewImage({
+                                  url: photoUrl,
+                                  title: report.item_name,
+                                })
+                              }
+                              className="group block text-left"
+                            >
+                              <img
+                                src={photoUrl}
+                                alt={report.item_name}
+                                className="w-full md:w-40 h-44 md:h-40 rounded-xl object-cover border border-cf-border group-hover:border-cf-lime transition-colors"
+                              />
+                              <span className="block mt-1.5 text-[11px] font-medium text-cf-muted group-hover:text-cf-navy">
+                                Click photo to enlarge
+                              </span>
+                            </button>
+                          ) : (
+                            <div className="w-full md:w-40 h-40 rounded-xl bg-cf-bg border border-cf-border flex items-center justify-center p-3 text-center text-xs text-cf-muted">
+                              Photo unavailable
+                            </div>
+                          )
+                        ) : (
+                          <div className="w-full md:w-40 h-28 md:h-40 rounded-xl bg-cf-bg border border-dashed border-cf-border flex items-center justify-center p-3 text-center text-xs text-cf-muted">
+                            No photo uploaded
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Report details & actions */}
+                      <div className="flex-1 min-w-0 flex flex-col justify-between gap-4">
+                        <div className="space-y-3">
+                          <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <h3 className="text-lg font-bold text-cf-navy leading-snug">
+                                {report.item_name}
+                              </h3>
+                              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-cf-secondary mt-1">
+                                {categoryName && (
+                                  <span className="font-semibold text-cf-navy">
+                                    {categoryName}
+                                  </span>
+                                )}
+                                <span className="inline-flex items-center gap-1">
+                                  <MapPinIcon className="w-3.5 h-3.5 text-cf-muted shrink-0" />
+                                  <span className="break-words">{report.location}</span>
+                                </span>
+                                {report.event_date && (
+                                  <span className="inline-flex items-center gap-1">
+                                    <CalendarIcon className="w-3.5 h-3.5 text-cf-muted shrink-0" />
+                                    <span>
+                                      {report.report_type === 'Lost' ? 'Lost' : 'Found'}:{' '}
+                                      {new Date(report.event_date).toLocaleDateString()}
+                                    </span>
+                                  </span>
+                                )}
+                                <span>
+                                  Submitted:{' '}
+                                  {new Date(report.created_at).toLocaleDateString()}
+                                </span>
+                                {report.contact_number && (
+                                  <span>Contact: {report.contact_number}</span>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-2 shrink-0">
+                              <StatusBadge label={report.report_type} />
+                              <StatusBadge label={report.status} />
+                            </div>
+                          </div>
+
+                          <div className="bg-cf-bg border border-cf-border/80 rounded-xl p-3.5">
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-cf-muted mb-1">
+                              Description
                             </p>
-                          )}
-                      </td>
-                      <td className="py-4 px-4 text-cf-muted text-xs whitespace-nowrap">
-                        {new Date(report.created_at).toLocaleDateString()}
-                      </td>
-                      <td className="py-4 px-5 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-2">
+                            <p className="text-sm text-cf-secondary leading-relaxed">
+                              {report.description}
+                            </p>
+                          </div>
+
+                          {report.status === 'Rejected' &&
+                            report.rejection_reason && (
+                              <div className="bg-rose-500/10 border border-rose-500/30 rounded-xl px-3.5 py-2.5 text-xs text-rose-300">
+                                <span className="font-semibold">Rejection Reason:</span>{' '}
+                                {report.rejection_reason}
+                              </div>
+                            )}
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-cf-border/70">
                           {report.status === 'Pending' && (
                             <>
                               <button
@@ -308,7 +414,7 @@ function ReportsManagement() {
                                 onClick={() =>
                                   setConfirmAction({ type: 'approve', report })
                                 }
-                                className="bg-cf-lime text-cf-bg px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-cf-lime-hover transition-colors"
+                                className="bg-cf-lime text-cf-bg px-4 py-2 rounded-lg text-xs font-semibold hover:bg-cf-lime-hover transition-colors"
                               >
                                 Approve
                               </button>
@@ -318,7 +424,7 @@ function ReportsManagement() {
                                 onClick={() =>
                                   setConfirmAction({ type: 'reject', report })
                                 }
-                                className="bg-amber-500/15 text-amber-300 border border-amber-500/30 px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-amber-500/25 transition-colors"
+                                className="bg-amber-500/15 text-amber-300 border border-amber-500/30 px-4 py-2 rounded-lg text-xs font-semibold hover:bg-amber-500/25 transition-colors"
                               >
                                 Reject
                               </button>
@@ -330,18 +436,49 @@ function ReportsManagement() {
                             onClick={() =>
                               setConfirmAction({ type: 'delete', report })
                             }
-                            className="bg-rose-500/15 text-rose-300 border border-rose-500/30 px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-rose-500/25 transition-colors"
+                            className="bg-rose-500/15 text-rose-300 border border-rose-500/30 px-4 py-2 rounded-lg text-xs font-semibold hover:bg-rose-500/25 transition-colors"
                           >
                             Delete
                           </button>
                         </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                      </div>
+                    </div>
+                  </article>
+                )
+              })}
             </div>
           )}
+        </div>
+      )}
+
+      {/* ENLARGED REPORT PHOTO */}
+      {viewImage && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setViewImage(null)}
+        >
+          <div
+            className="relative max-w-3xl w-full"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={viewImage.url}
+              alt={viewImage.title}
+              className="max-h-[80vh] w-auto max-w-full mx-auto rounded-xl border border-cf-border"
+            />
+            <p className="mt-2 text-center text-xs text-white/90 font-medium">
+              {viewImage.title}
+            </p>
+            <button
+              type="button"
+              onClick={() => setViewImage(null)}
+              className="mt-3 mx-auto block px-4 py-2 rounded-lg text-xs font-medium bg-cf-surface text-cf-ink border border-cf-border hover:border-cf-border-strong"
+            >
+              Close
+            </button>
+          </div>
         </div>
       )}
 
@@ -382,8 +519,8 @@ function ReportsManagement() {
               Reject Report
             </h3>
             <p className="text-sm text-cf-secondary mb-4">
-              You are rejecting "{confirmAction.report.item_name}". Please
-              explain why. The reason is required.
+              You are rejecting &quot;{confirmAction.report.item_name}&quot;.
+              Please explain why. The reason is required.
             </p>
 
             <div className="flex flex-wrap gap-2 mb-3">
