@@ -194,7 +194,7 @@ function AppLayout({
     )
 
   const sidebarContent = (
-    <div className="relative flex flex-col h-full min-h-0 text-white"
+    <div className="relative flex flex-col h-full max-h-full min-h-0 overflow-hidden text-white"
       style={{ background: 'linear-gradient(180deg, #0d2f78 0%, #081d4d 100%)' }}
     >
       <button
@@ -323,7 +323,7 @@ function AppLayout({
   return (
     <div className="min-h-screen text-cf-ink flex">
       {/* Desktop persistent sidebar */}
-      <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
+      <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-dvh max-h-dvh overflow-hidden">
         {sidebarContent}
       </aside>
 
@@ -334,7 +334,7 @@ function AppLayout({
             className="fixed inset-0 bg-black/60 backdrop-blur-xs"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="relative z-10 w-72 max-w-[85vw] h-dvh overflow-hidden">
+          <div className="relative z-10 w-72 max-w-[85vw] h-dvh max-h-dvh overflow-hidden">
   {sidebarContent}
 </div>
         </div>

@@ -1,300 +1,199 @@
-import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { supabase } from '../supabaseClient'
-import AppLayout from '../components/AppLayout'
 
-const ALLOWED_IMAGE_TYPES = {
-  'image/jpeg': 'jpg',
-  'image/png': 'png',
-  'image/webp': 'webp',
-}
-const MAX_IMAGE_SIZE = 2 * 1024 * 1024 // 2 MB
+function Register() {
+  const [fullName, setFullName] = useState('')
+  const [schoolId, setSchoolId] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+  const [loading, setLoading] = useState(false)
 
-function getInitials(name) {
-  if (!name) return '?'
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() || '')
-    .join('')
-}
+  const handleRegister = async (e) => {
+    e.preventDefault()
+    setError('')
+    setSuccess('')
+    setLoading(true)
 
-function Profile() {
-  const navigate = useNavigate()
-  const fileInputRef = useRef(null)
-
-  const [user, setUser] = useState(null)
-  const [profile, setProfile] = useState(null)
-  const [avatarUrl, setAvatarUrl] = useState('')
-  const [loading, setLoading] = useState(true)
-  const [busy, setBusy] = useState(false)
-  const [errorMessage, setErrorMessage] = useState('')
-  const [successMessage, setSuccessMessage] = useState('')
-
-  useEffect(() => {
-    let active = true
-
-    const loadProfile = async () => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser()
-
-      if (!user) {
-        navigate('/login', { replace: true })
-        return
-      }
-
-      if (!active) return
-      setUser(user)
-
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('full_name, school_id, role, avatar_path')
-        .eq('id', user.id)
-        .single()
-
-      if (!active) return
-
-      if (error) {
-        setErrorMessage(error.message)
-      } else {
-        setProfile(data)
-
-        if (data?.avatar_path) {
-          const { data: signed } = await supabase.storage
-            .from('avatars')
-            .createSignedUrl(data.avatar_path, 3600)
-
-          if (active && signed?.signedUrl) setAvatarUrl(signed.signedUrl)
-        }
-      }
-
-      setLoading(false)
-    }
-
-    loadProfile()
-
-    return () => {
-      active = false
-    }
-  }, [navigate])
-
-  const resetFileInput = () => {
-    if (fileInputRef.current) fileInputRef.current.value = ''
-  }
-
-  const handleFileChange = async (e) => {
-    const file = e.target.files?.[0]
-    if (!file || !user) return
-
-    setErrorMessage('')
-    setSuccessMessage('')
-
-    if (!ALLOWED_IMAGE_TYPES[file.type]) {
-      setErrorMessage('Please choose a JPG, PNG, or WEBP picture.')
-      resetFileInput()
-      return
-    }
-
-    if (file.size > MAX_IMAGE_SIZE) {
-      setErrorMessage('The picture is too large. The maximum size is 2 MB.')
-      resetFileInput()
-      return
-    }
-
-    setBusy(true)
-
-    const oldPath = profile?.avatar_path || null
-    const newPath = `${user.id}/${crypto.randomUUID()}.${ALLOWED_IMAGE_TYPES[file.type]}`
-
-    // 1. Upload the new picture into this user's own folder
-    const { error: uploadError } = await supabase.storage
-      .from('avatars')
-      .upload(newPath, file, { contentType: file.type, upsert: false })
-
-    if (uploadError) {
-      setErrorMessage(`Upload failed: ${uploadError.message}`)
-      setBusy(false)
-      resetFileInput()
-      return
-    }
-
-    // 2. Save the new picture path on the profile
-    const { error: saveError } = await supabase.rpc('set_my_avatar', {
-      p_path: newPath,
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: `${window.location.origin}/`,
+        data: {
+          full_name: fullName,
+          school_id: schoolId,
+        },
+      },
     })
 
-    if (saveError) {
-      await supabase.storage.from('avatars').remove([newPath])
-      setErrorMessage(saveError.message)
-      setBusy(false)
-      resetFileInput()
-      return
-    }
-
-    // 3. Remove the old picture so no unused file stays in storage
-    if (oldPath) {
-      await supabase.storage.from('avatars').remove([oldPath])
-    }
-
-    const { data: signed } = await supabase.storage
-      .from('avatars')
-      .createSignedUrl(newPath, 3600)
-
-    setProfile((prev) => ({ ...prev, avatar_path: newPath }))
-    setAvatarUrl(signed?.signedUrl || '')
-    setSuccessMessage('Profile picture updated.')
-    window.dispatchEvent(new Event('avatar-updated'))
-
-    setBusy(false)
-    resetFileInput()
-  }
-
-  const handleRemove = async () => {
-    if (!profile?.avatar_path) return
-
-    setBusy(true)
-    setErrorMessage('')
-    setSuccessMessage('')
-
-    const oldPath = profile.avatar_path
-
-    const { error } = await supabase.rpc('set_my_avatar', { p_path: null })
+    setLoading(false)
 
     if (error) {
-      setErrorMessage(error.message)
-      setBusy(false)
+      setError(error.message)
       return
     }
 
-    await supabase.storage.from('avatars').remove([oldPath])
-
-    setProfile((prev) => ({ ...prev, avatar_path: null }))
-    setAvatarUrl('')
-    setSuccessMessage('Profile picture removed.')
-    window.dispatchEvent(new Event('avatar-updated'))
-
-    setBusy(false)
+    setSuccess(
+      'Registration successful! Please check your email if confirmation is required.'
+    )
+    setFullName('')
+    setSchoolId('')
+    setEmail('')
+    setPassword('')
   }
 
+  const inputClass =
+    'w-full bg-cf-bg border border-cf-border rounded-lg px-4 py-2.5 text-sm text-cf-ink placeholder:text-cf-muted focus:outline-none focus:border-cf-gold-bright'
+  const labelClass =
+    'block text-xs font-semibold uppercase tracking-wider text-cf-secondary mb-2'
+
   return (
-    <AppLayout
-      eyebrow="Account"
-      title="My Profile"
-      subtitle="View your account details and manage your profile picture."
+    <div
+      className="min-h-screen text-white flex items-center justify-center px-4 py-10 relative overflow-hidden"
+      style={{
+        background: 'linear-gradient(135deg, #081d4d 0%, #0d2f78 58%, #17409a 100%)',
+      }}
     >
-      {loading ? (
-        <div className="bg-cf-surface border border-cf-border rounded-2xl p-12 text-center text-sm text-cf-secondary">
-          Loading your profile...
+      <div
+        className="pointer-events-none fixed top-0 right-0 w-[560px] h-[380px] opacity-35"
+        style={{
+          background:
+            'radial-gradient(circle at top right, rgba(245, 184, 46, 0.34), transparent 64%)',
+        }}
+      />
+      <div
+        className="pointer-events-none fixed bottom-0 left-0 w-[520px] h-[360px] opacity-25"
+        style={{
+          background:
+            'radial-gradient(circle at bottom left, rgba(255, 255, 255, 0.22), transparent 62%)',
+        }}
+      />
+
+      <div className="relative z-10 w-full max-w-md space-y-5">
+        <div className="text-center space-y-3">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-3 text-white hover:opacity-95"
+          >
+            <img
+              src="/dorsu-logo.png"
+              alt="Davao Oriental State University logo"
+              className="w-12 h-12 object-contain drop-shadow-lg"
+            />
+            <span className="text-3xl font-extrabold tracking-tight">
+              CAMPUS<span className="text-cf-gold-bright">FIND</span>
+            </span>
+          </Link>
+          <p className="text-xs uppercase tracking-[0.18em] text-blue-100 font-semibold">
+            DORSU · Mati City Campus Lost &amp; Found Portal
+          </p>
         </div>
-      ) : (
-        <div className="max-w-2xl space-y-5">
-          {errorMessage && (
-            <div className="bg-rose-500/10 border border-rose-500/30 text-rose-300 rounded-xl p-4 text-sm">
-              {errorMessage}
-            </div>
-          )}
 
-          {successMessage && (
-            <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl p-4 text-sm">
-              {successMessage}
-            </div>
-          )}
+        <div className="bg-white text-cf-ink border border-white/25 rounded-2xl p-7 shadow-2xl">
+          <h1 className="font-display text-2xl font-bold text-cf-navy mb-1">
+            Create your account
+          </h1>
+          <p className="text-xs text-cf-secondary mb-6">
+            Register with your student or faculty credentials to report and
+            claim items.
+          </p>
 
-          <div className="bg-cf-card border border-cf-border rounded-2xl p-6 sm:p-8 border-t-4 border-t-cf-gold-bright">
-            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
-              <div className="shrink-0">
-                {avatarUrl ? (
-                  <img
-                    src={avatarUrl}
-                    alt="Your profile"
-                    className="w-32 h-32 rounded-full object-cover border-4 border-cf-gold-bright/60"
-                  />
-                ) : (
-                  <div className="w-32 h-32 rounded-full bg-cf-lime text-cf-bg flex items-center justify-center font-display text-4xl font-bold border-4 border-cf-gold-bright/60">
-                    {getInitials(profile?.full_name)}
-                  </div>
-                )}
+          <form onSubmit={handleRegister} className="space-y-4">
+            <div>
+              <label className={labelClass}>Full Name</label>
+              <input
+                type="text"
+                required
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Enter your full name"
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label className={labelClass}>School ID</label>
+              <input
+                type="text"
+                required
+                value={schoolId}
+                onChange={(e) => setSchoolId(e.target.value)}
+                placeholder="Enter your school ID"
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label className={labelClass}>School Email</label>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@school.edu"
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label className={labelClass}>Password</label>
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Minimum 6 characters"
+                className={inputClass}
+              />
+            </div>
+
+            {error && (
+              <div className="bg-rose-500/10 border border-rose-500/30 text-rose-300 rounded-lg p-3 text-xs">
+                {error}
               </div>
+            )}
 
-              <div className="flex-1 w-full text-center sm:text-left">
-                <h2 className="font-display text-2xl font-bold text-cf-navy">
-                  {profile?.full_name || 'Campus User'}
-                </h2>
-                <p className="text-sm text-cf-secondary mt-0.5">{user?.email}</p>
-
-                <dl className="mt-4 grid grid-cols-2 gap-3 text-left">
-                  <div className="bg-cf-bg border border-cf-border rounded-lg px-3 py-2">
-                    <dt className="text-[10px] font-semibold uppercase tracking-wider text-cf-muted">
-                      School ID
-                    </dt>
-                    <dd className="text-sm text-cf-ink mt-0.5">
-                      {profile?.school_id || 'Not set'}
-                    </dd>
-                  </div>
-                  <div className="bg-cf-bg border border-cf-border rounded-lg px-3 py-2">
-                    <dt className="text-[10px] font-semibold uppercase tracking-wider text-cf-muted">
-                      Role
-                    </dt>
-                    <dd className="text-sm text-cf-ink mt-0.5 capitalize">
-                      {profile?.role || 'user'}
-                    </dd>
-                  </div>
-                </dl>
+            {success && (
+              <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-lg p-3 text-xs">
+                {success}
               </div>
-            </div>
+            )}
 
-            <div className="mt-6 pt-5 border-t border-cf-border">
-              <p className="text-xs font-semibold uppercase tracking-wider text-cf-secondary mb-3">
-                Profile Picture
-              </p>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-cf-navy text-white py-2.5 rounded-lg text-sm font-semibold hover:bg-cf-navy-deep transition-colors disabled:opacity-50"
+            >
+              {loading ? 'Creating Account...' : 'Register'}
+            </button>
+          </form>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={handleFileChange}
-                  disabled={busy}
-                  className="hidden"
-                  id="avatar-input"
-                />
-
-                <label
-                  htmlFor="avatar-input"
-                  className={`inline-flex items-center bg-cf-lime text-cf-bg px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-cf-lime-hover transition-colors cursor-pointer ${
-                    busy ? 'opacity-50 pointer-events-none' : ''
-                  }`}
-                >
-                  {busy
-                    ? 'Working...'
-                    : profile?.avatar_path
-                      ? 'Change Picture'
-                      : 'Upload Picture'}
-                </label>
-
-                {profile?.avatar_path && (
-                  <button
-                    type="button"
-                    onClick={handleRemove}
-                    disabled={busy}
-                    className="px-5 py-2.5 rounded-lg text-sm font-medium bg-cf-card text-cf-secondary border border-cf-border hover:border-cf-border-strong disabled:opacity-50"
-                  >
-                    Remove Picture
-                  </button>
-                )}
-              </div>
-
-              <p className="text-[11px] text-cf-muted mt-2.5">
-                JPG, PNG, or WEBP, up to 2 MB. A square picture works best.
-              </p>
-            </div>
-          </div>
+          <p className="text-center text-xs text-cf-secondary mt-6">
+            Already have an account?{' '}
+            <Link
+              to="/login"
+              className="text-cf-navy font-semibold hover:underline"
+            >
+              Sign In
+            </Link>
+          </p>
         </div>
-      )}
-    </AppLayout>
+
+        <p className="text-center">
+          <Link
+            to="/"
+            className="text-xs text-blue-100 hover:text-white transition-colors"
+          >
+            ← Back to Home
+          </Link>
+        </p>
+      </div>
+    </div>
   )
 }
 
-export default Profile
+export default Register
