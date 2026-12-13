@@ -38,11 +38,11 @@ function Home() {
           }}
         />
 
-        <div className="relative px-5 sm:px-12 pt-10 sm:pt-16 pb-16 sm:pb-28 max-w-2xl">
-          <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-tight">
+        <div className="relative px-6 sm:px-12 pt-14 sm:pt-16 pb-24 sm:pb-28 max-w-2xl">
+          <h1 className="text-5xl sm:text-6xl font-extrabold tracking-tight text-white leading-none">
             CAMPUS<span className="text-cf-gold-bright">FIND</span>
           </h1>
-          <p className="mt-3 text-base sm:text-2xl font-bold text-white">
+          <p className="mt-3 text-xl sm:text-2xl font-bold text-white">
             DORSU Lost and Found Registry
           </p>
           <p className="mt-4 text-lg italic text-white/90">
@@ -54,7 +54,7 @@ function Home() {
       {/* SEARCH BAR */}
       <form
         onSubmit={handleSearch}
-        className="relative z-10 -mt-6 sm:-mt-8 mx-2 sm:mx-10 bg-white border border-cf-border rounded-xl shadow-xl p-2 sm:p-2.5 flex flex-col sm:flex-row gap-2.5"
+        className="relative z-10 -mt-8 mx-3 sm:mx-10 bg-white border border-cf-border rounded-xl shadow-xl p-2.5 flex flex-col sm:flex-row gap-2.5"
       >
         <div className="relative flex-1">
           <SearchIcon className="w-4 h-4 text-cf-muted absolute left-4 top-1/2 -translate-y-1/2" />
@@ -68,15 +68,15 @@ function Home() {
         </div>
         <button
           type="submit"
-          className="bg-cf-lime text-white w-full sm:w-auto px-8 py-3 rounded-lg text-sm font-semibold hover:bg-cf-lime-hover transition-colors"
+          className="bg-cf-lime text-cf-bg px-8 py-3 rounded-lg text-sm font-semibold hover:bg-cf-lime-hover transition-colors"
         >
           Search
         </button>
       </form>
 
       {/* LOST AND FOUND CARDS */}
-      <section className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 mt-6 sm:mt-8">
-        <div className="bg-white/90 border border-cf-border rounded-2xl p-4 sm:p-6 shadow-sm flex gap-4 items-start">
+      <section className="grid md:grid-cols-2 gap-5 mt-8">
+        <div className="bg-white/90 border border-cf-border rounded-2xl p-6 shadow-sm flex gap-4 items-start">
           <div className="flex-1">
             <span className="inline-block bg-cf-gold-soft text-cf-gold text-[10px] font-bold uppercase tracking-[0.14em] px-2.5 py-1 rounded-md mb-3">
               Lost Report
@@ -127,31 +127,7 @@ function Home() {
       </section>
 
       {/* HOW IT WORKS */}
-      Commits
-Branch selector
-User selector
-Datepicker
-Commit history
-Commits on Dec 12, 2026
-Initial commit - Campus Lost and Found Management System
-chrisesteban2006-byte
-chrisesteban2006-byte
-committed
-6 hours ago
-·
-Commits
-Branch selector
-User selector
-Datepicker
-Commit history
-Commits on Dec 12, 2026
-Initial commit - Campus Lost and Found Management System
-chrisesteban2006-byte
-chrisesteban2006-byte
-committed
-6 hours ago
-·
-
+      <section className="mt-8 bg-white/90 border border-cf-border rounded-2xl p-6 sm:p-8 shadow-sm">
         <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-cf-gold mb-1">
           Standard Verification Procedure
         </p>
