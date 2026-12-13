@@ -24,6 +24,14 @@ function BrowseReports() {
   const [filterCategory, setFilterCategory] = useState('All')
   const [filterTag, setFilterTag] = useState('All')
   const [sortOrder, setSortOrder] = useState('newest')
+  // Reset all search filters
+const resetFilters = () => {
+  setSearchTerm('')
+  setFilterType('All')
+  setFilterCategory('All')
+  setFilterTag('All')
+  setSortOrder('newest')
+}
 
   // Item pictures: signed links keyed by storage path, and the enlarged view
   const [imageUrls, setImageUrls] = useState({})
@@ -331,22 +339,26 @@ function BrowseReports() {
 
   </div>
 ) : filteredReports.length === 0 ? (
-        <div className="bg-cf-surface border border-cf-border rounded-2xl p-12 text-center space-y-3">
-          <p className="text-sm font-medium text-cf-ink">
-            {hasActiveFilters
-              ? 'No items match your current search or filters.'
-              : 'No approved reports are available yet.'}
-          </p>
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="inline-flex items-center bg-cf-elevated border border-cf-border text-cf-ink text-xs font-semibold px-4 py-2 rounded-lg hover:border-cf-border-strong"
-            >
-              Reset Filters
-            </button>
-          )}
-        </div>
+        <div className="bg-cf-surface border border-cf-border rounded-2xl p-12 text-center">
+  <div className="text-4xl mb-4">🔍</div>
+
+  <h3 className="text-lg font-bold text-cf-ink mb-2">
+    No Reports Found
+  </h3>
+
+  <p className="text-sm text-cf-secondary max-w-md mx-auto mb-6">
+    We couldn't find any reports matching your search or selected filters.
+    Try changing your search or resetting the filters.
+  </p>
+
+  <button
+    type="button"
+    onClick={resetFilters}
+    className="px-5 py-2.5 rounded-xl bg-cf-lime text-cf-ink text-sm font-semibold hover:opacity-90 transition"
+  >
+    Reset Filters
+  </button>
+</div>
       ) : (
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {filteredReports.map((report) => (
