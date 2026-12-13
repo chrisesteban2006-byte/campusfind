@@ -87,3 +87,69 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-cf-muted);
 }
+
+/* =========================================
+   CAMPUSFIND MOBILE RESPONSIVENESS
+========================================= */
+
+/* Prevent unwanted horizontal scrolling */
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+#root {
+  width: 100%;
+  min-height: 100%;
+}
+
+/* Mobile screens */
+@media (max-width: 640px) {
+  html {
+    font-size: 15px;
+  }
+
+  body {
+    background-attachment: scroll;
+  }
+
+  /* Improve touch interaction */
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    max-width: 100%;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  /* Prevent content from overflowing */
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Better mobile spacing */
+  section {
+    min-width: 0;
+  }
+}
+
+/* Small phones */
+@media (max-width: 380px) {
+  html {
+    font-size: 14px;
+  }
+}
