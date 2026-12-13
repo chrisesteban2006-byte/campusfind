@@ -372,12 +372,12 @@ const resetFilters = () => {
                   type="button"
                   onClick={() => setViewImage(imageUrls[report.image_path])}
                   aria-label={`Enlarge picture of ${report.item_name}`}
-                  className="relative block h-44 w-full border-b border-cf-border/70 bg-cf-bg"
+                  className="group relative block h-44 w-full overflow-hidden border-b border-cf-border/70 bg-cf-bg cursor-zoom-in"
                 >
                   <img
   src={imageUrls[report.image_path]}
   alt={report.item_name}
-  className="h-full w-full object-contain"
+  className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
 />
                   <span className="absolute left-3 top-3 px-2.5 py-1 rounded-md bg-cf-bg/85 border border-cf-border text-[10px] font-semibold tracking-wider uppercase text-cf-secondary">
                     {report.report_type === 'Lost'
@@ -519,10 +519,10 @@ const resetFilters = () => {
             onClick={(e) => e.stopPropagation()}
           >
             <img
-              src={viewImage}
-              alt="Item, enlarged"
-              className="max-h-[80vh] w-auto max-w-full mx-auto rounded-xl border border-cf-border"
-            />
+  src={viewImage}
+  alt="Item, enlarged"
+  className="block max-h-[85vh] w-full object-contain mx-auto rounded-xl border border-cf-border"
+/>
             <button
               type="button"
               onClick={() => setViewImage(null)}
