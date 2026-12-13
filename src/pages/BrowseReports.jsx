@@ -313,10 +313,24 @@ function BrowseReports() {
       )}
 
       {loading ? (
-        <div className="bg-cf-surface border border-cf-border rounded-2xl p-12 text-center text-sm text-cf-secondary">
-          Loading approved campus reports...
-        </div>
-      ) : filteredReports.length === 0 ? (
+  <div className="bg-cf-surface border border-cf-border rounded-2xl p-12 text-center flex flex-col items-center gap-4">
+
+    {/* Loading Spinner */}
+    <div className="w-10 h-10 border-4 border-cf-border border-t-cf-lime rounded-full animate-spin"></div>
+
+    {/* Loading Message */}
+    <div>
+      <p className="text-sm font-semibold text-cf-ink">
+        Loading CampusFind Reports
+      </p>
+
+      <p className="text-xs text-cf-secondary mt-1">
+        Please wait while we retrieve the approved lost and found items.
+      </p>
+    </div>
+
+  </div>
+) : filteredReports.length === 0 ? (
         <div className="bg-cf-surface border border-cf-border rounded-2xl p-12 text-center space-y-3">
           <p className="text-sm font-medium text-cf-ink">
             {hasActiveFilters
