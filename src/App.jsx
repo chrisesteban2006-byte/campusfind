@@ -174,6 +174,34 @@ function Home() {
   )
 }
 
+function NotFound() {
+  return (
+    <AppLayout>
+      <div className="min-h-[60vh] flex flex-col items-center justify-center text-center px-4">
+        <h1 className="text-8xl font-extrabold text-cf-navy">
+          404
+        </h1>
+
+        <h2 className="text-2xl font-bold text-cf-navy mt-4">
+          Page Not Found
+        </h2>
+
+        <p className="text-cf-secondary mt-3 max-w-md">
+          Sorry! The page you are looking for does not exist
+          or may have been moved.
+        </p>
+
+        <Link
+          to="/"
+          className="mt-6 inline-flex items-center justify-center bg-cf-navy text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-900 transition-colors"
+        >
+          Return to Homepage
+        </Link>
+      </div>
+    </AppLayout>
+  )
+}
+
 function App() {
   return (
     <Routes>
@@ -189,6 +217,7 @@ function App() {
       <Route path="/browse-reports" element={<BrowseReports />} />
       <Route path="/profile" element={<Profile />} />
       <Route path="/claim-item/:reportId" element={<ClaimItem />} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   )
 }
