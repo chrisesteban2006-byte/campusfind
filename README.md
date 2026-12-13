@@ -1,82 +1,51 @@
-# CampusFind — Campus Lost & Found Registry
+# CAMPUSFIND
 
-CampusFind is a full-stack, role-based campus lost-and-found web application built with **React + Vite**, **Tailwind CSS**, and **Supabase** (PostgreSQL, Auth, Row Level Security, SQL Views, and Triggers).
+A role-based campus lost and found registry and claim management system for Davao Oriental State University (DOrSU), Mati City.
 
----
+Students report lost and found items, search the approved registry, and send proof-of-ownership claims. School personnel review every report and claim.
 
-## Live Deployment
-- **Production URL (Vercel):** `https://<your-app>.vercel.app` *(update after deploying)*
+**Live site:** https://campusfind-nine-virid.vercel.app
 
----
+## Features
 
-## Key Features & Role-Based Access Control
-
-### Standard User (`user`)
-- **Authentication:** Sign up with school ID/email, log in, and sign out via Supabase Auth.
-- **Submit Reports:** Report lost or found items with category, tags, location, event date, and validation.
-- **Full CRUD on Own Pending Items:** View, edit, and delete/withdraw pending reports and pending ownership claims with confirmation dialogs.
-- **Browse & Search:** Keyword search plus filters by report type (`Lost`/`Found`), category, tag, and sort order.
-- **Claim Found Items:** Submit proof of ownership on approved found listings and track claim decisions.
-
-### Administrator (`admin`)
-- **Admin Summary Dashboard:** Real-time KPIs (`Total Reports`, `Pending Reports`, `Approved Reports`, `Pending Claims`) backed by the `admin_dashboard_summary` SQL view (with query fallback).
-- **Reports Management:** Filter/search all submitted reports, approve or reject pending submissions, and delete invalid records.
-- **Claims Management:** Review claimant proof of ownership, approve or reject pending claims, and delete invalid claims.
-
----
+- Email and password registration and login (Supabase Auth)
+- Two roles, Standard User and Administrator, with protected pages
+- Report lost or found items with a map location, contact number, item picture, and tags
+- Search and filter approved items by keyword, type, category, and tag
+- Claims with a proof description and a proof picture
+- Administrator dashboard, report and claim review, and rejection reasons
+- Profile pictures for every user
+- Row Level Security on every table and private storage buckets for pictures
+- Responsive design for desktop, tablet, and mobile
 
 ## Tech Stack
-- **Frontend:** React 19, Vite, React Router DOM, Tailwind CSS v4
-- **Backend & Database:** Supabase (PostgreSQL, Auth, Row Level Security)
-- **Hosting:** Vercel (with `vercel.json` SPA rewrites)
 
----
+React 19, Vite, React Router, Tailwind CSS 4, Leaflet, Supabase (PostgreSQL, Auth, Storage, RLS), GitHub, Vercel.
 
-## Database Schema Summary (3NF)
-Full SQL definitions, constraints, RLS policies, view, and trigger are located in [`supabase/schema.sql`](supabase/schema.sql) (plus [`supabase/migration_additions.sql`](supabase/migration_additions.sql) for incremental setup).
+## Getting Started
 
-1. `profiles` — User accounts linked to `auth.users(id)` with `role` (`admin` | `user`).
-2. `categories` — Item categories (e.g., Electronics, Wallets & IDs, Accessories).
-3. `reports` — Lost and found item submissions linked to `profiles` and `categories`.
-4. `claims` — Ownership claim requests linked to `reports` and `profiles`.
-5. `tags` — Descriptive item tags (e.g., Urgent, High Value, Contains ID).
-6. `report_tags` — **M:N junction table** resolving the many-to-many relationship between `reports` and `tags`.
+1. Clone the repository and install the packages:
 
-**Database Objects:**
-- **Trigger & Function:** `on_auth_user_created` / `public.handle_new_user()` automatically creates a `profiles` row on sign-up.
-- **SQL View:** `public.admin_dashboard_summary` aggregates report and claim KPIs for the Admin Dashboard.
-- **Row Level Security (RLS):** Enabled on all tables with owner and admin policies.
-
----
-
-## Local Setup
-
-1. **Install dependencies:**
    ```bash
+   git clone https://github.com/chrisesteban2006-byte/campusfind.git
+   cd campusfind
    npm install
    ```
 
-2. **Configure environment variables:**
-   Create a `.env` file in the project root (never commit `.env` to Git):
-   ```env
-   VITE_SUPABASE_URL=your_supabase_project_url
-   VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
-   ```
+2. Copy `.env.example` to `.env` and fill in your own Supabase project URL and publishable key.
+3. Run the database script in the Supabase SQL Editor.
+4. Start the app:
 
-3. **Set up Supabase:**
-   Run [`supabase/schema.sql`](supabase/schema.sql) (or [`supabase/migration_additions.sql`](supabase/migration_additions.sql) if core tables already exist) in your Supabase SQL Editor.
-
-4. **Start the development server:**
    ```bash
    npm run dev
    ```
 
-5. **Build for production:**
-   ```bash
-   npm run build
-   ```
+## Security Notes
 
----
+- The `.env` file is never uploaded to GitHub.
+- Only the publishable key is used in the browser. The service-role key is never used.
+- Row Level Security is enabled on all application tables.
 
-## Screenshots
-- *Desktop Overview, Browse Registry, Submit Report, My Reports/Claims, and Admin Dashboard screenshots can be placed here.*
+## Project
+
+Final project for Web Development and Database Management, Bachelor of Science in Information Technology.
